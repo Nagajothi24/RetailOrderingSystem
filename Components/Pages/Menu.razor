@@ -1,0 +1,174 @@
+@page "/menu"
+@rendermode InteractiveServer
+@using RetailOrderingSystem.Web.Models
+@using RetailOrderingSystem.Web.Services
+@inject CartService CartService
+
+<PageTitle>Menu - RetailOrder</PageTitle>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet" />
+
+<style>
+    * { font-family: 'Poppins', sans-serif; }
+    .navbar-custom { background: #fff; box-shadow: 0 2px 15px rgba(0,0,0,0.1); padding: 12px 0; position: sticky; top: 0; z-index: 999; }
+    .navbar-brand-custom { font-size: 1.6rem; font-weight: 700; color: #FF6B35 !important; text-decoration: none; }
+    .nav-link-custom { color: #2C3E50; font-weight: 500; text-decoration: none; padding: 6px 16px; border-radius: 20px; transition: all 0.2s; }
+    .nav-link-custom:hover { background: #FFF0EA; color: #FF6B35; }
+    .btn-login { background: #FF6B35; color: white; border: none; padding: 8px 22px; border-radius: 25px; font-weight: 600; text-decoration: none; }
+    .cart-btn { position: relative; color: #2C3E50; font-size: 1.3rem; text-decoration: none; }
+    .cart-badge { position: absolute; top: -8px; right: -10px; background: #FF6B35; color: white; border-radius: 50%; width: 20px; height: 20px; font-size: 11px; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+
+    .page-header { background: linear-gradient(135deg, #FF6B35, #FF8C42); color: white; padding: 50px 0; text-align: center; }
+    .page-header h1 { font-size: 2.5rem; font-weight: 700; }
+    .page-header p { opacity: 0.9; font-size: 1.1rem; }
+
+    .search-bar { border: 2px solid #FFD4C2; border-radius: 30px; padding: 12px 20px; width: 100%; outline: none; font-family: 'Poppins', sans-serif; }
+    .search-bar:focus { border-color: #FF6B35; }
+
+    .cat-pill { padding: 8px 22px; border-radius: 25px; border: 2px solid #FF6B35; background: white; color: #FF6B35; font-weight: 600; cursor: pointer; transition: 0.2s; margin: 4px; }
+    .cat-pill.active, .cat-pill:hover { background: #FF6B35; color: white; }
+
+    .product-card { border: none; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.08); transition: transform 0.3s, box-shadow 0.3s; height: 100%; }
+    .product-card:hover { transform: translateY(-8px); box-shadow: 0 12px 30px rgba(255,107,53,0.2); }
+    .product-card img { width: 100%; height: 200px; object-fit: cover; }
+    .category-badge { background: #FF6B35; color: white; padding: 3px 12px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; }
+    .price-tag { color: #FF6B35; font-size: 1.2rem; font-weight: 700; }
+    .btn-cart { background: #FF6B35; color: white; border: none; border-radius: 25px; padding: 8px 0; width: 100%; font-weight: 600; transition: 0.2s; cursor: pointer; }
+    .btn-cart:hover { background: #e55a25; }
+
+    .footer { background: #2C3E50; color: #ccc; padding: 50px 0 20px; margin-top: 60px; }
+    .footer h5 { color: white; font-weight: 700; margin-bottom: 15px; }
+    .footer-bottom { border-top: 1px solid #3d5166; margin-top: 30px; padding-top: 20px; text-align: center; }
+</style>
+
+<!-- NAVBAR -->
+<nav class="navbar-custom">
+    <div class="container d-flex align-items-center justify-content-between">
+        <a href="/" class="navbar-brand-custom">🍕 RetailOrder</a>
+        <div class="d-flex align-items-center gap-3">
+            <a href="/" class="nav-link-custom">Home</a>
+            <a href="/menu" class="nav-link-custom">Menu</a>
+            <a href="/orders" class="nav-link-custom">Orders</a>
+            <a href="/login" class="btn-login">Login</a>
+            <a href="/cart" class="cart-btn">
+                <i class="fas fa-shopping-cart"></i>
+                <span class="cart-badge">@CartService.Count</span>
+            </a>
+        </div>
+    </div>
+</nav>
+
+<!-- HEADER -->
+<div class="page-header">
+    <div class="container">
+        <h1>🍽️ Our Full Menu</h1>
+        <p>Choose from our wide variety of Pizza, Cold Drinks & Breads</p>
+    </div>
+</div>
+
+<!-- SEARCH + FILTER -->
+<div class="container my-4">
+    <div class="row justify-content-center mb-3">
+        <div class="col-md-6">
+            <input class="search-bar" placeholder="🔍 Search products..." 
+                   @bind="searchText" @bind:event="oninput" />
+        </div>
+    </div>
+    <div class="text-center">
+        <button class="cat-pill @(selected=="All"?"active":"")" @onclick='()=>selected="All"'>🍽️ All</button>
+        <button class="cat-pill @(selected=="Pizza"?"active":"")" @onclick='()=>selected="Pizza"'>🍕 Pizza</button>
+        <button class="cat-pill @(selected=="Cold Drinks"?"active":"")" @onclick='()=>selected="Cold Drinks"'>🥤 Cold Drinks</button>
+        <button class="cat-pill @(selected=="Breads"?"active":"")" @onclick='()=>selected="Breads"'>🍞 Breads</button>
+    </div>
+</div>
+
+<!-- PRODUCTS -->
+<div class="container mb-5">
+    @if (addedMessage)
+    {
+        <div class="alert text-white text-center mb-3" style="background:#FF6B35; border-radius:12px;">
+            ✅ Item added to cart!
+        </div>
+    }
+    <div class="row g-4">
+        @foreach (var p in FilteredProducts)
+        {
+            <div class="col-lg-3 col-md-4 col-sm-6">
+                <div class="product-card card">
+                    <img src="@p.ImageUrl" alt="@p.Name" />
+                    <div class="card-body d-flex flex-column">
+                        <span class="category-badge mb-2 align-self-start">@p.Category</span>
+                        <h6 class="fw-bold mb-1">@p.Name</h6>
+                        <small class="text-muted mb-2">@p.Brand</small>
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="price-tag">₹@p.Price</span>
+                            <span>⭐ @p.Rating</span>
+                        </div>
+                        <button class="btn-cart mt-auto" @onclick="()=>AddToCart(p)">
+                            <i class="fas fa-cart-plus me-1"></i> Add to Cart
+                        </button>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-4 mb-4">
+                <h5>🍕 RetailOrder</h5>
+                <p>Fresh Pizza, Cold Drinks & Breads delivered to your doorstep with love.</p>
+            </div>
+            <div class="col-md-4 mb-4">
+                <h5>Quick Links</h5>
+                <a href="/" style="color:#ccc;text-decoration:none;display:block;margin-bottom:8px;">Home</a>
+                <a href="/menu" style="color:#ccc;text-decoration:none;display:block;margin-bottom:8px;">Menu</a>
+                <a href="/orders" style="color:#ccc;text-decoration:none;display:block;margin-bottom:8px;">My Orders</a>
+            </div>
+            <div class="col-md-4 mb-4">
+                <h5>Contact</h5>
+                <p><i class="fas fa-phone me-2" style="color:#FF6B35"></i>+91 98765 43210</p>
+                <p><i class="fas fa-envelope me-2" style="color:#FF6B35"></i>orders@retailorder.com</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p class="mb-0" style="color:#888;">© 2026 RetailOrder. All rights reserved.</p>
+        </div>
+    </div>
+</footer>
+
+@code {
+    string searchText = "";
+    string selected = "All";
+    bool addedMessage = false;
+
+    List<Product> products = new()
+    {
+        new Product { Id=1, Name="Margherita Pizza", Category="Pizza", Brand="Dominos", Price=299, Rating=5, ImageUrl="https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=400&h=250&fit=crop" },
+        new Product { Id=2, Name="Pepperoni Pizza", Category="Pizza", Brand="Dominos", Price=349, Rating=5, ImageUrl="https://images.unsplash.com/photo-1628840042765-356cda07504e?w=400&h=250&fit=crop" },
+        new Product { Id=3, Name="BBQ Chicken Pizza", Category="Pizza", Brand="Pizza Hut", Price=399, Rating=5, ImageUrl="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400&h=250&fit=crop" },
+        new Product { Id=4, Name="Coca-Cola 500ml", Category="Cold Drinks", Brand="Coca-Cola", Price=50, Rating=5, ImageUrl="https://images.unsplash.com/photo-1622483767028-3f66f32aef97?w=400&h=250&fit=crop" },
+        new Product { Id=5, Name="Mango Juice", Category="Cold Drinks", Brand="Real", Price=80, Rating=5, ImageUrl="https://images.unsplash.com/photo-1546173159-315724a31696?w=400&h=250&fit=crop" },
+        new Product { Id=6, Name="Lemon Iced Tea", Category="Cold Drinks", Brand="Lipton", Price=60, Rating=4, ImageUrl="https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=400&h=250&fit=crop" },
+        new Product { Id=7, Name="Garlic Bread", Category="Breads", Brand="BreadTalk", Price=99, Rating=5, ImageUrl="https://images.unsplash.com/photo-1619531040576-f9416740661e?w=400&h=250&fit=crop" },
+        new Product { Id=8, Name="Butter Bread", Category="Breads", Brand="BreadTalk", Price=60, Rating=4, ImageUrl="https://images.unsplash.com/photo-1509440159596-0249088772ff?w=400&h=250&fit=crop" },
+        new Product { Id=9, Name="Whole Wheat Bread", Category="Breads", Brand="Britannia", Price=55, Rating=4, ImageUrl="https://images.unsplash.com/photo-1586444248902-2f64eddc13df?w=400&h=250&fit=crop" },
+    };
+
+    IEnumerable<Product> FilteredProducts => products.Where(p =>
+        (selected == "All" || p.Category == selected) &&
+        (string.IsNullOrEmpty(searchText) || p.Name.ToLower().Contains(searchText.ToLower())));
+
+    async Task AddToCart(Product p)
+    {
+        CartService.AddItem(p);
+        addedMessage = true;
+        await Task.Delay(2000);
+        addedMessage = false;
+    }
+}

@@ -1,0 +1,26 @@
+<span class="badge bg-@BadgeClass status-badge">
+    <i class="fas fa-@Icon me-1"></i>@Status
+</span>
+
+@code {
+    [Parameter]
+    public string Status { get; set; } = "";
+
+    private string BadgeClass => Status.ToLower() switch
+    {
+        "pending" => "warning",
+        "confirmed" => "info",
+        "delivered" => "success",
+        "cancelled" => "danger",
+        _ => "secondary"
+    };
+
+    private string Icon => Status.ToLower() switch
+    {
+        "pending" => "clock",
+        "confirmed" => "check",
+        "delivered" => "truck",
+        "cancelled" => "times",
+        _ => "question"
+    };
+}

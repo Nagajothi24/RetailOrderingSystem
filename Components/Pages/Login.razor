@@ -1,0 +1,168 @@
+@page "/login"
+@rendermode InteractiveServer
+
+<PageTitle>Login - RetailOrder</PageTitle>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet" />
+
+<style>
+    * { font-family: 'Poppins', sans-serif; }
+    body { background: #FFF8F5; }
+
+    .login-page {
+        min-height: 100vh;
+        background: linear-gradient(135deg, #FFF8F5 0%, #FFE8DC 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+    }
+    .login-card {
+        background: white;
+        border-radius: 20px;
+        padding: 45px 40px;
+        width: 100%;
+        max-width: 420px;
+        box-shadow: 0 20px 60px rgba(255,107,53,0.15);
+    }
+    .login-logo {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: #FF6B35;
+        text-align: center;
+        margin-bottom: 8px;
+    }
+    .login-title {
+        font-size: 1.6rem;
+        font-weight: 700;
+        color: #2C3E50;
+        text-align: center;
+        margin-bottom: 5px;
+    }
+    .login-subtitle {
+        color: #888;
+        text-align: center;
+        margin-bottom: 30px;
+        font-size: 0.9rem;
+    }
+    .form-label {
+        font-weight: 600;
+        color: #2C3E50;
+        font-size: 0.9rem;
+    }
+    .input-group-text {
+        background: #FFF8F5;
+        border: 2px solid #FFD4C2;
+        border-right: none;
+        color: #FF6B35;
+    }
+    .form-control {
+        border: 2px solid #FFD4C2;
+        border-left: none;
+        padding: 12px 15px;
+        font-size: 0.95rem;
+        border-radius: 0 10px 10px 0 !important;
+    }
+    .form-control:focus {
+        border-color: #FF6B35;
+        box-shadow: none;
+    }
+    .input-group-text-single {
+        border-radius: 10px 0 0 10px !important;
+    }
+    .btn-signin {
+        background: linear-gradient(135deg, #FF6B35, #FF8C42);
+        color: white;
+        border: none;
+        border-radius: 12px;
+        padding: 14px;
+        font-size: 1rem;
+        font-weight: 700;
+        width: 100%;
+        margin-top: 10px;
+        transition: 0.2s;
+        cursor: pointer;
+    }
+    .btn-signin:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(255,107,53,0.3); }
+    .register-link { text-align: center; margin-top: 20px; color: #666; font-size: 0.9rem; }
+    .register-link a { color: #FF6B35; font-weight: 600; text-decoration: none; }
+    .register-link a:hover { text-decoration: underline; }
+    .alert-danger { border-radius: 12px; border: none; background: #FFE8E8; color: #c0392b; padding: 12px 16px; }
+</style>
+
+<div class="login-page">
+    <div class="login-card">
+        <div class="login-logo">🍕 RetailOrder</div>
+        <div class="login-title">Welcome Back 👋</div>
+        <div class="login-subtitle">Sign in to your account</div>
+
+        @if (!string.IsNullOrEmpty(errorMessage))
+        {
+            <div class="alert-danger mb-3">
+                <i class="fas fa-exclamation-circle me-2"></i>@errorMessage
+            </div>
+        }
+
+        <div class="mb-3">
+            <label class="form-label">Email Address</label>
+            <div class="input-group">
+                <span class="input-group-text input-group-text-single">
+                    <i class="fas fa-envelope"></i>
+                </span>
+                <input type="email" class="form-control" placeholder="Enter your email"
+                       @bind="email" @bind:event="oninput" />
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Password</label>
+            <div class="input-group">
+                <span class="input-group-text input-group-text-single">
+                    <i class="fas fa-lock"></i>
+                </span>
+                <input type="password" class="form-control" placeholder="Enter your password"
+                       @bind="password" @bind:event="oninput" />
+            </div>
+        </div>
+
+        <button class="btn-signin" @onclick="HandleLogin">
+            @if (isLoading)
+            {
+                <span class="spinner-border spinner-border-sm me-2"></span>
+                <span>Signing in...</span>
+            }
+            else
+            {
+                <i class="fas fa-sign-in-alt me-2"></i>
+                <span>Sign In</span>
+            }
+        </button>
+
+        <div class="register-link">
+            New user? <a href="/register">Register here</a>
+        </div>
+    </div>
+</div>
+
+@code {
+    string email = "";
+    string password = "";
+    string errorMessage = "";
+    bool isLoading = false;
+
+    async Task HandleLogin()
+    {
+        if (string.IsNullOrEmpty(email) || string.IsNullOrEmpty(password))
+        {
+            errorMessage = "Please enter email and password.";
+            return;
+        }
+        isLoading = true;
+        errorMessage = "";
+        await Task.Delay(800);
+        isLoading = false;
+        // Simulate success
+    }
+}

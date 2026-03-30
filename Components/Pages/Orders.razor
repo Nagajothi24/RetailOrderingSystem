@@ -1,0 +1,285 @@
+@page "/orders"
+@rendermode InteractiveServer
+@using RetailOrderingSystem.Web.Models
+
+<PageTitle>My Orders - RetailOrder</PageTitle>
+
+<!-- Orders Section -->
+<div class="container py-4">
+    <h2 class="mb-4"><i class="fas fa-list-alt me-2"></i>My Orders</h2>
+    
+    <div class="orders-table">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Order ID</th>
+                    <th>Date</th>
+                    <th>Items</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var order in orders)
+                {
+                    <tr>
+                        <td><strong>#@order.OrderId</strong></td>
+                        <td>@order.OrderDate.ToString("MMM dd, yyyy")</td>
+                        <td>
+                            <small>@string.Join(", ", order.Items.Select(i => i.Product.Name))</small><br>
+                            <strong>₹@order.Total</strong>
+                        </td>
+                        <td><strong>₹@order.Total</strong></td>
+                        <td>
+                            <span class="status-badge status-@order.Status.ToLower()">
+                                @order.Status
+                            </span>
+                        </td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-primary" @onclick="() => ViewOrderDetails(order.OrderId)">
+                                <i class="fas fa-eye me-1"></i>View Details
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@code {
+    private List<OrderModel> orders = new();
+
+    protected override void OnInitialized()
+    {
+        // Initialize with dummy orders
+        orders = new List<OrderModel>
+        {
+            new()
+            {
+                OrderId = 10001,
+                OrderDate = DateTime.Today,
+                Items = new List<CartItemModel>
+                {
+                    new() { Product = new() { Name = "Margherita Pizza", Price = 299 }, Quantity = 1, TotalPrice = 299 },
+                    new() { Product = new() { Name = "Coca-Cola 500ml", Price = 50 }, Quantity = 1, TotalPrice = 50 }
+                },
+                Total = 349,
+                Status = "Delivered"
+            },
+            new()
+            {
+                OrderId = 10002,
+                OrderDate = DateTime.Today.AddDays(-1),
+                Items = new List<CartItemModel>
+                {
+                    new() { Product = new() { Name = "Butter Bread", Price = 60 }, Quantity = 1, TotalPrice = 60 }
+                },
+                Total = 60,
+                Status = "Confirmed"
+            },
+            new()
+            {
+                OrderId = 10003,
+                OrderDate = DateTime.Today.AddDays(-2),
+                Items = new List<CartItemModel>
+                {
+                    new() { Product = new() { Name = "Pepperoni Pizza", Price = 349 }, Quantity = 1, TotalPrice = 349 }
+                },
+                Total = 349,
+                Status = "Pending"
+            }
+        };
+    }
+
+    private void ViewOrderDetails(int orderId)
+    {
+        // In a real app, this would navigate to order details page
+        Console.WriteLine($"View order details for order #{orderId}");
+    }
+}
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
+        <!-- Logo -->
+        <a class="navbar-brand" href="/">
+            <span style="font-size: 1.8rem; font-weight: 700;">🍕</span>
+            <span style="font-weight: 700; color: #FF6B35;">RetailOrder</span>
+        </a>
+
+        <!-- Center Nav Links -->
+        <div class="navbar-nav mx-auto">
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <a class="nav-link" href="/">Home</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/menu">Menu</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active" href="/orders">Orders</a>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Right Side -->
+        <div class="d-flex align-items-center">
+            <a href="/cart" class="nav-link position-relative">
+                <i class="fas fa-shopping-cart"></i>
+                <span class="cart-badge">0</span>
+            </a>
+            <a href="/login" class="nav-link">Login</a>
+        </div>
+    </div>
+</nav>
+
+<!-- Orders Section -->
+<section class="orders-section">
+    <div class="container">
+        <h2 class="mb-4"><i class="fas fa-list-alt me-2"></i>My Orders</h2>
+        
+        <div class="orders-table">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Date</th>
+                        <th>Items</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Order 1 -->
+                    <tr>
+                        <td><strong>#10001</strong></td>
+                        <td>Today</td>
+                        <td>
+                            <small>Pizza, Drink</small><br>
+                            <strong>₹349</strong>
+                        </td>
+                        <td><strong>₹349</strong></td>
+                        <td>
+                            <span class="status-badge status-delivered">Delivered</span>
+                        </td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-primary" onclick="viewOrderDetails(10001)">
+                                <i class="fas fa-eye me-1"></i>View Details
+                            </button>
+                        </td>
+                    </tr>
+
+                    <!-- Order 2 -->
+                    <tr>
+                        <td><strong>#10002</strong></td>
+                        <td>Yesterday</td>
+                        <td>
+                            <small>Bread</small><br>
+                            <strong>₹60</strong>
+                        </td>
+                        <td><strong>₹60</strong></td>
+                        <td>
+                            <span class="status-badge status-confirmed">Confirmed</span>
+                        </td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-primary" onclick="viewOrderDetails(10002)">
+                                <i class="fas fa-eye me-1"></i>View Details
+                            </button>
+                        </td>
+                    </tr>
+
+                    <!-- Order 3 -->
+                    <tr>
+                        <td><strong>#10003</strong></td>
+                        <td>2 days ago</td>
+                        <td>
+                            <small>Pizza</small><br>
+                            <strong>₹299</strong>
+                        </td>
+                        <td><strong>₹299</strong></td>
+                        <td>
+                            <span class="status-badge status-pending">Pending</span>
+                        </td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-primary" onclick="viewOrderDetails(10003)">
+                                <i class="fas fa-eye me-1"></i>View Details
+                            </button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-4">
+                <h5>About Us</h5>
+                <p>Fresh Pizza, Cold Drinks & Breads delivered to your doorstep with love and care.</p>
+            </div>
+            <div class="col-md-4">
+                <h5>Quick Links</h5>
+                <ul class="list-unstyled">
+                    <li><a href="/" class="text-white">Home</a></li>
+                    <li><a href="/menu" class="text-white">Menu</a></li>
+                    <li><a href="/orders" class="text-white">Orders</a></li>
+                </ul>
+            </div>
+            <div class="col-md-4">
+                <h5>Contact & Social</h5>
+                <p><i class="fas fa-phone me-2"></i> +91 98765 43210</p>
+                <p><i class="fas fa-envelope me-2"></i> orders@retailorder.com</p>
+                <div class="mt-3">
+                    <a href="#" class="text-white me-3"><i class="fab fa-facebook"></i></a>
+                    <a href="#" class="text-white me-3"><i class="fab fa-instagram"></i></a>
+                    <a href="#" class="text-white me-3"><i class="fab fa-twitter"></i></a>
+                </div>
+            </div>
+        </div>
+        <hr class="my-4">
+        <div class="text-center">
+            <p>&copy; 2024 RetailOrder. All rights reserved.</p>
+        </div>
+    </div>
+</footer>
+
+<style>
+    .orders-section {
+        padding: 2rem 0;
+    }
+
+    .orders-table {
+        background: var(--white);
+        border-radius: var(--border-radius);
+        box-shadow: var(--box-shadow);
+        overflow: hidden;
+    }
+
+    .orders-table th {
+        background: var(--light-gray);
+        border-bottom: 2px solid var(--primary-color);
+        padding: 1rem;
+        font-weight: 600;
+        color: var(--secondary-color);
+    }
+
+    .orders-table td {
+        padding: 1rem;
+        vertical-align: middle;
+        border-bottom: 1px solid #e9ecef;
+    }
+</style>
+
+<script>
+    function viewOrderDetails(orderId) {
+        // In real app, this would navigate to order details page
+        console.log('View order details:', orderId);
+        // window.location.href = `/orders/${orderId}`;
+    }
+</script>

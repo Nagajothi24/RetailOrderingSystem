@@ -1,0 +1,14 @@
+<div class="d-flex justify-content-center align-items-center loading-spinner">
+    <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
+    </div>
+    @if (!string.IsNullOrEmpty(Message))
+    {
+        <span class="ms-2">@Message</span>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public string Message { get; set; } = "Loading...";
+}

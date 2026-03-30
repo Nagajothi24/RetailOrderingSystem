@@ -1,0 +1,28 @@
+@if (!string.IsNullOrEmpty(Message))
+{
+    <div class="alert alert-@Type alert-dismissible fade show" role="alert">
+        <i class="fas fa-@Icon me-2"></i>
+        @Message
+        <button type="button" class="btn-close" @onclick="OnClose"></button>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public string Message { get; set; } = "";
+
+    [Parameter]
+    public AlertType Type { get; set; } = AlertType.Info;
+
+    [Parameter]
+    public EventCallback OnClose { get; set; }
+
+    private string Icon => Type switch
+    {
+        AlertType.Success => "check-circle",
+        AlertType.Danger => "exclamation-triangle",
+        AlertType.Warning => "exclamation-circle",
+        AlertType.Info => "info-circle",
+        _ => "info-circle"
+    };
+}

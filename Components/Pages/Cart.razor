@@ -1,0 +1,241 @@
+@page "/cart"
+@rendermode InteractiveServer
+@using RetailOrderingSystem.Web.Models
+@using RetailOrderingSystem.Web.Services
+@inject CartService CartService
+@inject NavigationManager NavigationManager
+
+<PageTitle>Cart - RetailOrder</PageTitle>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet" />
+
+<style>
+    * { font-family: 'Poppins', sans-serif; }
+    body { background: #FFF8F5; }
+
+    .navbar-custom {
+        background: #fff;
+        box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+        padding: 12px 0;
+        position: sticky;
+        top: 0;
+        z-index: 999;
+    }
+    .navbar-brand-custom { font-size: 1.6rem; font-weight: 700; color: #FF6B35 !important; text-decoration: none; }
+    .nav-link-custom { color: #2C3E50; font-weight: 500; text-decoration: none; padding: 6px 16px; border-radius: 20px; transition: all 0.2s; }
+    .nav-link-custom:hover { background: #FFF0EA; color: #FF6B35; }
+    .btn-login { background: #FF6B35; color: white; border: none; padding: 8px 22px; border-radius: 25px; font-weight: 600; text-decoration: none; }
+    .cart-btn { position: relative; color: #2C3E50; font-size: 1.3rem; text-decoration: none; }
+    .cart-badge { position: absolute; top: -8px; right: -10px; background: #FF6B35; color: white; border-radius: 50%; width: 20px; height: 20px; font-size: 11px; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+
+    .page-header { background: linear-gradient(135deg, #FF6B35, #FF8C42); color: white; padding: 40px 0; margin-bottom: 40px; }
+    .page-header h1 { font-size: 2rem; font-weight: 700; margin: 0; }
+
+    .cart-table { background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+    .cart-table th { background: #FF6B35; color: white; padding: 15px; font-weight: 600; border: none; }
+    .cart-table td { padding: 15px; vertical-align: middle; border-bottom: 1px solid #FFF0EA; }
+    .cart-table tr:last-child td { border-bottom: none; }
+    .cart-img { width: 70px; height: 70px; object-fit: cover; border-radius: 10px; }
+    .product-name { font-weight: 600; color: #2C3E50; }
+    .product-brand { font-size: 0.8rem; color: #888; }
+    .price-text { color: #FF6B35; font-weight: 700; }
+    .qty-btn { width: 32px; height: 32px; border: 2px solid #FF6B35; background: white; color: #FF6B35; border-radius: 8px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+    .qty-btn:hover { background: #FF6B35; color: white; }
+    .qty-display { width: 40px; text-align: center; font-weight: 600; color: #2C3E50; font-size: 1rem; display: inline-block; }
+    .btn-remove { background: #FFE8E8; color: #e74c3c; border: none; border-radius: 8px; padding: 6px 12px; cursor: pointer; transition: 0.2s; }
+    .btn-remove:hover { background: #e74c3c; color: white; }
+
+    .order-summary { background: white; border-radius: 16px; padding: 25px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); position: sticky; top: 80px; }
+    .order-summary h4 { color: #2C3E50; font-weight: 700; border-bottom: 2px solid #FFF0EA; padding-bottom: 15px; margin-bottom: 20px; }
+    .summary-row { display: flex; justify-content: space-between; margin-bottom: 12px; color: #555; }
+    .summary-total { display: flex; justify-content: space-between; font-size: 1.3rem; font-weight: 700; color: #FF6B35; border-top: 2px solid #FFF0EA; padding-top: 15px; margin-top: 15px; }
+    .coupon-input { border: 2px solid #FFD4C2; border-radius: 10px 0 0 10px; padding: 10px 15px; border-right: none; outline: none; width: 100%; }
+    .coupon-btn { background: #FF6B35; color: white; border: none; border-radius: 0 10px 10px 0; padding: 10px 18px; font-weight: 600; cursor: pointer; }
+    .address-input { width: 100%; border: 2px solid #FFD4C2; border-radius: 10px; padding: 12px 15px; height: 90px; resize: none; outline: none; font-family: 'Poppins', sans-serif; }
+    .address-input:focus { border-color: #FF6B35; }
+    .btn-place-order { background: linear-gradient(135deg, #FF6B35, #FF8C42); color: white; border: none; border-radius: 12px; padding: 14px; width: 100%; font-size: 1rem; font-weight: 700; cursor: pointer; margin-top: 15px; transition: 0.2s; }
+    .btn-place-order:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(255,107,53,0.3); }
+
+    .empty-cart { text-align: center; padding: 80px 20px; background: white; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+    .empty-cart-icon { font-size: 5rem; margin-bottom: 20px; }
+    .empty-cart h3 { color: #2C3E50; font-weight: 700; }
+    .btn-browse { background: #FF6B35; color: white; border: none; border-radius: 25px; padding: 12px 35px; font-weight: 600; text-decoration: none; display: inline-block; margin-top: 15px; }
+
+    .footer { background: #2C3E50; color: #ccc; padding: 50px 0 20px; margin-top: 60px; }
+    .footer h5 { color: white; font-weight: 700; margin-bottom: 15px; }
+    .footer-bottom { border-top: 1px solid #3d5166; margin-top: 30px; padding-top: 20px; text-align: center; }
+</style>
+
+<!-- NAVBAR -->
+<nav class="navbar-custom">
+    <div class="container d-flex align-items-center justify-content-between">
+        <a href="/" class="navbar-brand-custom">🍕 RetailOrder</a>
+        <div class="d-flex align-items-center gap-3">
+            <a href="/" class="nav-link-custom">Home</a>
+            <a href="/menu" class="nav-link-custom">Menu</a>
+            <a href="/orders" class="nav-link-custom">Orders</a>
+            <a href="/login" class="btn-login">Login</a>
+            <a href="/cart" class="cart-btn">
+                <i class="fas fa-shopping-cart"></i>
+                <span class="cart-badge">@CartService.Count</span>
+            </a>
+        </div>
+    </div>
+</nav>
+
+<!-- PAGE HEADER -->
+<div class="page-header">
+    <div class="container">
+        <h1><i class="fas fa-shopping-cart me-3"></i>Your Cart</h1>
+    </div>
+</div>
+
+<div class="container mb-5">
+    @if (!CartService.GetItems().Any())
+    {
+        <div class="empty-cart">
+            <div class="empty-cart-icon">🛒</div>
+            <h3>Your cart is empty!</h3>
+            <p class="text-muted">Looks like you haven't added anything yet.</p>
+            <a href="/" class="btn-browse">Browse Menu</a>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <table class="cart-table w-100">
+                    <thead>
+                        <tr>
+                            <th>Image</th>
+                            <th>Product</th>
+                            <th>Unit Price</th>
+                            <th>Quantity</th>
+                            <th>Subtotal</th>
+                            <th>Remove</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in CartService.GetItems())
+                        {
+                            <tr>
+                                <td><img src="@item.Product.ImageUrl" class="cart-img" alt="@item.Product.Name" /></td>
+                                <td>
+                                    <div class="product-name">@item.Product.Name</div>
+                                    <div class="product-brand">@item.Product.Brand</div>
+                                </td>
+                                <td><span class="price-text">₹@item.Product.Price</span></td>
+                                <td>
+                                    <button class="qty-btn" @onclick="()=>Decrease(item)">−</button>
+                                    <span class="qty-display">@item.Quantity</span>
+                                    <button class="qty-btn" @onclick="()=>Increase(item)">+</button>
+                                </td>
+                                <td><span class="price-text">₹@(item.Product.Price * item.Quantity)</span></td>
+                                <td>
+                                    <button class="btn-remove" @onclick="()=>Remove(item)">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="order-summary">
+                    <h4><i class="fas fa-receipt me-2" style="color:#FF6B35"></i>Order Summary</h4>
+                    
+                    <div class="summary-row">
+                        <span>Subtotal</span>
+                        <span>₹@CartService.GetTotal()</span>
+                    </div>
+                    @if (discount > 0)
+                    {
+                        <div class="summary-row" style="color:green;">
+                            <span>Discount</span>
+                            <span>-₹@discount</span>
+                        </div>
+                    }
+                    <div class="summary-total">
+                        <span>Total</span>
+                        <span>₹@(CartService.GetTotal() - discount)</span>
+                    </div>
+
+                    <div class="mt-3 mb-3">
+                        <label class="form-label fw-600" style="font-weight:600; color:#2C3E50;">Coupon Code</label>
+                        <div class="d-flex">
+                            <input class="coupon-input" placeholder="Enter coupon..." @bind="couponCode" />
+                            <button class="coupon-btn" @onclick="ApplyCoupon">Apply</button>
+                        </div>
+                        @if (!string.IsNullOrEmpty(couponMessage))
+                        {
+                            <small style="color:green;">@couponMessage</small>
+                        }
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" style="font-weight:600; color:#2C3E50;">Delivery Address</label>
+                        <textarea class="address-input" placeholder="Enter your delivery address..." @bind="address"></textarea>
+                    </div>
+
+                    <button class="btn-place-order" @onclick="PlaceOrder">
+                        <i class="fas fa-check-circle me-2"></i>Place Order
+                    </button>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-4 mb-4">
+                <h5>🍕 RetailOrder</h5>
+                <p>Fresh Pizza, Cold Drinks & Breads delivered to your doorstep with love.</p>
+            </div>
+            <div class="col-md-4 mb-4">
+                <h5>Quick Links</h5>
+                <a href="/" style="color:#ccc; text-decoration:none; display:block; margin-bottom:8px;">Home</a>
+                <a href="/menu" style="color:#ccc; text-decoration:none; display:block; margin-bottom:8px;">Menu</a>
+                <a href="/orders" style="color:#ccc; text-decoration:none; display:block; margin-bottom:8px;">My Orders</a>
+            </div>
+            <div class="col-md-4 mb-4">
+                <h5>Contact</h5>
+                <p><i class="fas fa-phone me-2" style="color:#FF6B35"></i>+91 98765 43210</p>
+                <p><i class="fas fa-envelope me-2" style="color:#FF6B35"></i>orders@retailorder.com</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p class="mb-0" style="color:#888;">© 2026 RetailOrder. All rights reserved.</p>
+        </div>
+    </div>
+</footer>
+
+@code {
+    string couponCode = "";
+    string couponMessage = "";
+    string address = "";
+    int discount = 0;
+
+    void Increase(CartItemModel item) { CartService.UpdateQuantity(item.Product.Id, item.Quantity + 1); }
+    void Decrease(CartItemModel item) { if (item.Quantity > 1) CartService.UpdateQuantity(item.Product.Id, item.Quantity - 1); }
+    void Remove(CartItemModel item) { CartService.RemoveItem(item.Product.Id); }
+
+    void ApplyCoupon()
+    {
+        if (couponCode.ToUpper() == "SAVE10") { discount = (int)(CartService.GetTotal() * 0.10m); couponMessage = "10% discount applied!"; }
+        else if (couponCode.ToUpper() == "FLAT20") { discount = (int)(CartService.GetTotal() * 0.20m); couponMessage = "20% discount applied!"; }
+        else { couponMessage = "Invalid coupon code."; discount = 0; }
+    }
+
+    void PlaceOrder()
+    {
+        CartService.ClearCart();
+        NavigationManager.NavigateTo("/order-success");
+    }
+}

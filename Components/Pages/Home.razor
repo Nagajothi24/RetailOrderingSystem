@@ -1,0 +1,318 @@
+@page "/"
+@rendermode InteractiveServer
+@using RetailOrderingSystem.Web.Models
+@using RetailOrderingSystem.Web.Services
+@inject CartService CartService
+@inject NavigationManager NavigationManager
+
+<PageTitle>Home - RetailOrder</PageTitle>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet" />
+
+<style>
+    * { font-family: 'Poppins', sans-serif; }
+
+    .navbar-custom {
+        background: #fff;
+        box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+        padding: 12px 0;
+        position: sticky;
+        top: 0;
+        z-index: 999;
+    }
+    .navbar-brand-custom {
+        font-size: 1.6rem;
+        font-weight: 700;
+        color: #FF6B35 !important;
+        text-decoration: none;
+    }
+    .nav-link-custom {
+        color: #2C3E50;
+        font-weight: 500;
+        text-decoration: none;
+        padding: 6px 16px;
+        border-radius: 20px;
+        transition: all 0.2s;
+    }
+    .nav-link-custom:hover { background: #FFF0EA; color: #FF6B35; }
+    .btn-login {
+        background: #FF6B35;
+        color: white;
+        border: none;
+        padding: 8px 22px;
+        border-radius: 25px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: 0.2s;
+    }
+    .btn-login:hover { background: #e55a25; color: white; }
+    .cart-btn {
+        position: relative;
+        color: #2C3E50;
+        font-size: 1.3rem;
+        text-decoration: none;
+    }
+    .cart-badge {
+        position: absolute;
+        top: -8px;
+        right: -10px;
+        background: #FF6B35;
+        color: white;
+        border-radius: 50%;
+        width: 20px;
+        height: 20px;
+        font-size: 11px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+    }
+
+    /* HERO */
+    .hero {
+        background: linear-gradient(135deg, #FF6B35 0%, #FF8C42 50%, #2C3E50 100%);
+        color: white;
+        padding: 80px 0;
+        text-align: center;
+    }
+    .hero h1 { font-size: 3rem; font-weight: 700; margin-bottom: 15px; }
+    .hero p { font-size: 1.2rem; opacity: 0.9; margin-bottom: 30px; }
+    .btn-hero {
+        background: white;
+        color: #FF6B35;
+        font-weight: 700;
+        padding: 14px 40px;
+        border-radius: 30px;
+        font-size: 1.1rem;
+        text-decoration: none;
+        display: inline-block;
+        transition: 0.2s;
+    }
+    .btn-hero:hover { transform: scale(1.05); color: #FF6B35; }
+
+    /* SEARCH */
+    .search-section { background: #FFF8F5; padding: 30px 0; }
+    .search-input {
+        border: 2px solid #FF6B35;
+        border-radius: 30px 0 0 30px;
+        padding: 12px 20px;
+        font-size: 1rem;
+        outline: none;
+        border-right: none;
+        width: 100%;
+    }
+    .search-btn {
+        background: #FF6B35;
+        color: white;
+        border: none;
+        border-radius: 0 30px 30px 0;
+        padding: 12px 25px;
+        font-size: 1rem;
+        cursor: pointer;
+    }
+
+    /* CATEGORIES */
+    .cat-pill {
+        padding: 8px 22px;
+        border-radius: 25px;
+        border: 2px solid #FF6B35;
+        background: white;
+        color: #FF6B35;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s;
+        margin: 4px;
+    }
+    .cat-pill.active, .cat-pill:hover {
+        background: #FF6B35;
+        color: white;
+    }
+
+    /* PRODUCT CARDS */
+    .product-card {
+        border: none;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        transition: transform 0.3s, box-shadow 0.3s;
+        height: 100%;
+    }
+    .product-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 12px 30px rgba(255,107,53,0.2);
+    }
+    .product-card img {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+    }
+    .category-badge {
+        background: #FF6B35;
+        color: white;
+        padding: 3px 12px;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+    .price-tag { color: #FF6B35; font-size: 1.2rem; font-weight: 700; }
+    .btn-cart {
+        background: #FF6B35;
+        color: white;
+        border: none;
+        border-radius: 25px;
+        padding: 8px 0;
+        width: 100%;
+        font-weight: 600;
+        transition: 0.2s;
+    }
+    .btn-cart:hover { background: #e55a25; }
+
+    /* FOOTER */
+    .footer {
+        background: #2C3E50;
+        color: #ccc;
+        padding: 50px 0 20px;
+        margin-top: 60px;
+    }
+    .footer h5 { color: white; font-weight: 700; margin-bottom: 15px; }
+    .footer a { color: #ccc; text-decoration: none; display: block; margin-bottom: 8px; }
+    .footer a:hover { color: #FF6B35; }
+    .footer-bottom { border-top: 1px solid #3d5166; margin-top: 30px; padding-top: 20px; text-align: center; }
+
+    .section-title { font-size: 1.8rem; font-weight: 700; color: #2C3E50; }
+    .section-title span { color: #FF6B35; }
+</style>
+
+<!-- NAVBAR -->
+<nav class="navbar-custom">
+    <div class="container d-flex align-items-center justify-content-between">
+        <a href="/" class="navbar-brand-custom">🍕 RetailOrder</a>
+        <div class="d-flex align-items-center gap-3">
+            <a href="/" class="nav-link-custom">Home</a>
+            <a href="/menu" class="nav-link-custom">Menu</a>
+            <a href="/orders" class="nav-link-custom">Orders</a>
+            <a href="/login" class="btn-login">Login</a>
+            <a href="/cart" class="cart-btn">
+                <i class="fas fa-shopping-cart"></i>
+                <span class="cart-badge">@CartService.Count</span>
+            </a>
+        </div>
+    </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+    <div class="container">
+        <h1>🍕 Fresh Pizza, Cold Drinks & Breads</h1>
+        <p>Order Now! Fast delivery to your doorstep in 30 minutes</p>
+        <a href="/menu" class="btn-hero"><i class="fas fa-shopping-bag me-2"></i>Shop Now</a>
+    </div>
+</div>
+
+<!-- SEARCH -->
+<div class="search-section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="d-flex">
+                    <input class="search-input" placeholder="🔍 Search for Pizza, Drinks, Breads..." 
+                           @bind="searchText" @bind:event="oninput" />
+                    <button class="search-btn"><i class="fas fa-search"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- CATEGORIES -->
+<div class="container my-4 text-center">
+    <button class="cat-pill @(selected=="All"?"active":"")" @onclick='()=>selected="All"'>🍽️ All</button>
+    <button class="cat-pill @(selected=="Pizza"?"active":"")" @onclick='()=>selected="Pizza"'>🍕 Pizza</button>
+    <button class="cat-pill @(selected=="Cold Drinks"?"active":"")" @onclick='()=>selected="Cold Drinks"'>🥤 Cold Drinks</button>
+    <button class="cat-pill @(selected=="Breads"?"active":"")" @onclick='()=>selected="Breads"'>🍞 Breads</button>
+</div>
+
+<!-- PRODUCTS -->
+<div class="container mb-5">
+    <h2 class="section-title mb-4">Our <span>Menu</span></h2>
+    <div class="row g-4">
+        @foreach (var p in FilteredProducts)
+        {
+            <div class="col-lg-3 col-md-4 col-sm-6">
+                <div class="product-card card">
+                    <img src="@p.ImageUrl" alt="@p.Name" />
+                    <div class="card-body d-flex flex-column">
+                        <span class="category-badge mb-2 align-self-start">@p.Category</span>
+                        <h6 class="fw-bold mb-1">@p.Name</h6>
+                        <small class="text-muted mb-2">@p.Brand</small>
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="price-tag">₹@p.Price</span>
+                            <span>⭐ @Math.Round((decimal)p.Rating)</span>
+                        </div>
+                        <button class="btn-cart mt-auto" @onclick="()=>AddToCart(p)">
+                            <i class="fas fa-cart-plus me-1"></i> Add to Cart
+                        </button>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-4 mb-4">
+                <h5>🍕 RetailOrder</h5>
+                <p>Fresh Pizza, Cold Drinks & Breads delivered to your doorstep with love.</p>
+            </div>
+            <div class="col-md-4 mb-4">
+                <h5>Quick Links</h5>
+                <a href="/">Home</a>
+                <a href="/menu">Menu</a>
+                <a href="/orders">My Orders</a>
+                <a href="/cart">Cart</a>
+            </div>
+            <div class="col-md-4 mb-4">
+                <h5>Contact</h5>
+                <p><i class="fas fa-phone me-2" style="color:#FF6B35"></i>+91 98765 43210</p>
+                <p><i class="fas fa-envelope me-2" style="color:#FF6B35"></i>orders@retailorder.com</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p class="mb-0">© 2026 RetailOrder. All rights reserved.</p>
+        </div>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+@code {
+    string searchText = "";
+    string selected = "All";
+
+    List<Product> products = new()
+    {
+        new Product { Id=1, Name="Margherita Pizza", Category="Pizza", Brand="Dominos", Price=299, Rating=5, ImageUrl="https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=400&h=250&fit=crop", Description="Classic margherita with fresh basil" },
+        new Product { Id=2, Name="Pepperoni Pizza", Category="Pizza", Brand="Dominos", Price=349, Rating=5, ImageUrl="https://images.unsplash.com/photo-1628840042765-356cda07504e?w=400&h=250&fit=crop", Description="Loaded with pepperoni" },
+        new Product { Id=3, Name="BBQ Chicken Pizza", Category="Pizza", Brand="Pizza Hut", Price=399, Rating=5, ImageUrl="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400&h=250&fit=crop", Description="Smoky BBQ with chicken" },
+        new Product { Id=4, Name="Coca-Cola 500ml", Category="Cold Drinks", Brand="Coca-Cola", Price=50, Rating=5, ImageUrl="https://images.unsplash.com/photo-1622483767028-3f66f32aef97?w=400&h=250&fit=crop", Description="Chilled Coca-Cola" },
+        new Product { Id=5, Name="Mango Juice", Category="Cold Drinks", Brand="Real", Price=80, Rating=5, ImageUrl="https://images.unsplash.com/photo-1546173159-315724a31696?w=400&h=250&fit=crop", Description="Fresh mango juice" },
+        new Product { Id=6, Name="Lemon Iced Tea", Category="Cold Drinks", Brand="Lipton", Price=60, Rating=4, ImageUrl="https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=400&h=250&fit=crop", Description="Refreshing iced tea" },
+        new Product { Id=7, Name="Garlic Bread", Category="Breads", Brand="BreadTalk", Price=99, Rating=5, ImageUrl="https://images.unsplash.com/photo-1619531040576-f9416740661e?w=400&h=250&fit=crop", Description="Crispy garlic bread" },
+        new Product { Id=8, Name="Butter Bread", Category="Breads", Brand="BreadTalk", Price=60, Rating=4, ImageUrl="https://images.unsplash.com/photo-1509440159596-0249088772ff?w=400&h=250&fit=crop", Description="Soft butter bread" },
+        new Product { Id=9, Name="Whole Wheat Bread", Category="Breads", Brand="Britannia", Price=55, Rating=4, ImageUrl="https://images.unsplash.com/photo-1586444248902-2f64eddc13df?w=400&h=250&fit=crop", Description="Healthy wheat bread" },
+    };
+
+    IEnumerable<Product> FilteredProducts => products.Where(p =>
+        (selected == "All" || p.Category == selected) &&
+        (string.IsNullOrEmpty(searchText) || p.Name.ToLower().Contains(searchText.ToLower())));
+
+    void AddToCart(Product p)
+    {
+        CartService.AddItem(p);
+    }
+}
